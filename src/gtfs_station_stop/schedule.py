@@ -187,7 +187,13 @@ class GtfsSchedule:
     def get_arrivals_between_times(
         self, stop_id: str, start: datetime, end: datetime
     ) -> list[Arrival]:
-        """Get a list of scheduled arrivals."""
+        """Get a list of scheduled arrivals.
+
+        Start and end are interpreted as wall-clock times, matching the GTFS
+        schedule convention; timezone-aware datetimes use their wall-clock time.
+        """
+        start = start.replace(tzinfo=None) if start.tzinfo is not None else start
+        end = end.replace(tzinfo=None) if end.tzinfo is not None else end
         arrivals: list[Arrival] = []
         max_service_day_offset = max(
             (

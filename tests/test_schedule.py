@@ -1,7 +1,7 @@
 """Test Schedule."""
 
 from dataclasses import asdict
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 import syrupy.filters
@@ -115,6 +115,23 @@ async def test_scheduled_arrival(gtfs_mock_schedule):
         datetime(year=2024, month=1, day=1, hour=0, minute=25),
     )
     assert len(arrivals) == 2
+
+
+async def test_scheduled_arrival_accepts_timezone_aware_datetimes(
+    gtfs_mock_schedule,
+):
+    """Timezone-aware start and end are compared as wall-clock times."""
+    await gtfs_mock_schedule.async_load_stop_times(
+        set(gtfs_mock_schedule.station_stop_info_ds.station_stop_infos.keys())
+    )
+
+    arrivals = gtfs_mock_schedule.get_arrivals_between_times(
+        "102S",
+        datetime(year=2024, month=1, day=1, hour=0, tzinfo=UTC),
+        datetime(year=2024, month=1, day=1, hour=1, tzinfo=UTC),
+    )
+
+    assert len(arrivals) == 3
 
 
 def test_scheduled_arrival_after_midnight_uses_previous_service_day():
